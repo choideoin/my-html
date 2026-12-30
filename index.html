@@ -95,7 +95,24 @@ const SOLD_IMG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFB
 const SET_KEY='nzcafe_settings';
 let SET={pw:'1111',rec:{},sold:{}};
 function loadSet(){try{const o=JSON.parse(localStorage.getItem(SET_KEY)||'{}');if(/^\d{4}$/.test(o.pw||''))SET.pw=o.pw;SET.rec=o.rec||{};SET.sold=o.sold||{}}catch(e){}}
-function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
+function saveSet(){
+  try {
+    localStorage.setItem(SET_KEY, JSON.stringify(SET));
+  } catch(e) {}
+
+  firebaseReady.then(ok => {
+    if (!ok) {
+      alert('Firebase 연결 실패');
+      return;
+    }
+    return db.ref('cafeSettings').update({
+      rec: SET.rec,
+      sold: SET.sold
+    });
+  }).catch(err => {
+    alert('설정 저장 실패: ' + err.message);
+  });
+}
 loadSet();
 let view='home',prev='menu',sel=null,qty=1,cart=[],orderNo=0,finalCart=[],partySize=1;
 const won=n=>n.toLocaleString('ko-KR')+'원';

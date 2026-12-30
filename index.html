@@ -140,7 +140,24 @@ try {
   firebaseReady = firebase.auth().signInAnonymously()
     .then(() => {
       console.log('Firebase 연결 완료');
-      return true;
+
+db.ref('cafeSettings').on('value', snapshot => {
+  const data = snapshot.val();
+  if (!data) return;
+
+  if (data.rec !== undefined) SET.rec = data.rec;
+  if (data.sold !== undefined) SET.sold = data.sold;
+
+  try {
+    localStorage.setItem(SET_KEY, JSON.stringify(SET));
+  } catch(e) {}
+
+  render();
+}, err => {
+  console.error('설정 동기화 실패:', err);
+});
+
+return true;
     })
     .catch(err => {
       console.error('Firebase 로그인 실패:', err);
